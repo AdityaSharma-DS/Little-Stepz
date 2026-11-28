@@ -25,6 +25,10 @@ model User {
   appleId       String?  @unique
   avatarUrl     String?
   emailVerified Boolean  @default(false)
+  /// A password-less account created behind the scenes for guest checkout. It never gets a
+  /// normal session; it becomes a real account only once the email owner proves it (password
+  /// reset link or Google sign-in), which clears this flag.
+  isGuest       Boolean  @default(false)
 
   referralCode String?  @unique
   referredById String?
@@ -313,6 +317,7 @@ model Product {
   orderItems   OrderItem[]
   reviews      Review[]
   preOrders    PreOrder[]
+  viralReels   ViralReelProduct[]
 
   deletedAt DateTime?
 
@@ -663,6 +668,10 @@ model Order {
 
   /// Addresses the public balance-payment link. Nulled at dispatch, which kills the link.
   balanceToken String? @unique
+
+  /// Addresses the private "View your order" link emailed to the customer (guest checkout):
+  /// view, track, cancel and request returns without signing in. Null on older orders.
+  accessToken String? @unique
 
   /// Set the instant the order is claimed for a waybill while the balance is still
   /// outstanding. Non-null means a COD parcel is committed for that amount: the link is
@@ -1293,6 +1302,43 @@ model Banner {
   @@index([position, isActive])
   @@index([isActive, startsAt, endsAt])
   @@index([deletedAt])
+}
+
+/// An Instagram reel shown in the home page "Viral Products" section, linked to the
+/// products it features. Curated by admins; the reel itself stays on Instagram.
+model ViralReel {
+  id            String  @id @default(uuid())
+
+  reelUrl       String
+  coverImageUrl String
+  caption       String?
+
+  sortOrder     Int     @default(0)
+  isActive      Boolean @default(true)
+
+  products      ViralReelProduct[]
+
+  createdBy     String
+  updatedBy     String?
+
+  deletedAt     DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive, deletedAt, sortOrder])
+}
+
+model ViralReelProduct {
+  reelId    String
+  productId String
+  sortOrder Int    @default(0)
+
+  reel    ViralReel @relation(fields: [reelId], references: [id], onDelete: Cascade)
+  product Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([reelId, productId])
+  @@index([productId])
 }
 
 enum DevicePlatform {

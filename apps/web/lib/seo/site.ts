@@ -56,7 +56,7 @@ export const SOCIALS = [
 ]
 
 export const LOGO = `${SITE_URL}/logo.webp`
-export const OG_IMAGE = `${SITE_URL}/opengraph-image`
+export const OG_IMAGE = `${SITE_URL}/og-image.jpg`
 
 /**
  * GA4 measurement ID. Overridable per-environment so preview and local builds
@@ -87,6 +87,7 @@ export const ROBOTS_BLOCKED = [
   "/api",
   "/order-payment",
   "/order-success",
+  "/orders/view",
   "/pre-orders/pay",
   "/profile",
   "/ref",
